@@ -5,7 +5,7 @@ subcommands and generated help for command-line programs. It follows commander 1
 it, and the same parsing, error messages, exit codes and help layout (checked against commander.js 14.0.3 on the same
 programs). It is plain Pikoc, with no native code, so it runs on every platform Pikoc does.
 
-It needs Pikoc 0.9.0 or later: `argv0` and `execPath()` for the program's name and executable subcommands (0.8.0), and the
+It needs Pikoc 0.15.0 or later (the first release by that name). It uses `argv0` and `execPath()` for the program's name and executable subcommands (0.8.0), and the
 standard library's `std/text`, `std/term`, `wrap` and `hasColors()`, which it uses for suggestions, help layout and colours
 (0.9.0).
 
