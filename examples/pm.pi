@@ -2,7 +2,7 @@
 // `pm-install` next to `pm`, with the rest of the command line, and exits with its exit code.
 // The program is named after its executable.
 //
-//   pico build examples/pm.pi -o bin/pm && pico build examples/pm-install.pi -o bin/pm-install
+//   pikoc build examples/pm.pi -o bin/pm && pikoc build examples/pm-install.pi -o bin/pm-install
 //   bin/pm install left-pad --force
 //   bin/pm --help
 import { program } from "../index"

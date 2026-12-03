@@ -1,9 +1,9 @@
 // Help groups and styles, async actions and hooks with parseAsync, and exitOverride.
 //
-//   pico run examples/deploy.pi -- --help
-//   pico run examples/deploy.pi -- up staging --host example.com -v
-//   pico run examples/deploy.pi -- rollback production r41 --dry-run
-//   pico run examples/deploy.pi -- up qa
+//   pikoc run examples/deploy.pi -- --help
+//   pikoc run examples/deploy.pi -- up staging --host example.com -v
+//   pikoc run examples/deploy.pi -- rollback production r41 --dry-run
+//   pikoc run examples/deploy.pi -- up qa
 import { exit } from "std/process"
 import { delay } from "std/timers"
 import { Argument, Command, CommanderError, Option, parseInteger } from "../index"
@@ -17,7 +17,9 @@ program
   .name("deploy")
   .description("Deploy an app to an environment")
   .version("2.1.0")
-  .configureHelp({ styleTitle: bold, styleOptionTerm: cyan, styleSubcommandTerm: cyan, styleArgumentTerm: cyan })
+  .configureHelp(
+    { styleTitle: bold, styleOptionTerm: cyan, styleSubcommandTerm: cyan, styleArgumentTerm: cyan }
+  )
   .showHelpAfterError("(add --help for additional information)")
   .exitOverride()
   .option("-v, --verbose", "say what is happening")
@@ -34,7 +36,12 @@ program
   .hook("postAction", (_program, action) => {
     if (action.optsWithGlobals().bool("verbose")) println("disconnected")
   })
-  .addHelpText("after", (ctx) => if (ctx.error) "" else "\nExamples:\n  $ deploy up staging --host example.com\n  $ deploy rollback production r41")
+  .addHelpText(
+    "after",
+    (
+      ctx
+    ) => if (ctx.error) "" else "\nExamples:\n  $ deploy up staging --host example.com\n  $ deploy rollback production r41"
+  )
 
 const environment = new Argument("<env>", "where to deploy").choices(["staging", "production"])
 

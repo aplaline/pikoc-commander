@@ -30,7 +30,9 @@ class Probe {
 
 function stringUtil(): Probe {
   const p = new Probe()
-  p.program.name("string-util").description("CLI to some JavaScript string utilities").version("0.8.0")
+  p.program.name("string-util").description(
+    "CLI to some JavaScript string utilities"
+  ).version("0.8.0")
   p.program.command("split")
     .description("Split a string into substrings and display as an array")
     .argument("<string>", "string to split")
@@ -116,7 +118,10 @@ Options:
 
   it("help texts, a custom help option and help command, sorting", () => {
     const p = new Probe()
-    p.program.name("tool").helpOption("-H, --HELP", "show the help").helpCommand("assist [cmd]", "get assistance")
+    p.program.name("tool").helpOption("-H, --HELP", "show the help").helpCommand(
+      "assist [cmd]",
+      "get assistance"
+    )
       .configureHelp({ sortOptions: true, sortSubcommands: true })
       .addHelpText("before", "BEFORE").addHelpText("after", "AFTER")
       .option("-z").option("-a")
@@ -147,12 +152,18 @@ AFTER
 
   it("wraps descriptions and keeps preformatted ones", () => {
     const p = new Probe()
-    p.program.name("w").description("An application for pizza ordering, with a description long enough that it has to be wrapped over several lines of help.")
+    p.program.name("w").description(
+      "An application for pizza ordering, with a description long enough that it has to be wrapped over several lines of help."
+    )
       .configureHelp({ helpWidth: 80 })
     const lines = p.program.helpInformation().split("\n")
-    expect(lines[2]).toBe("An application for pizza ordering, with a description long enough that it has to")
+    expect(lines[2]).toBe(
+      "An application for pizza ordering, with a description long enough that it has to"
+    )
     const h = new Help()
-    expect(h.boxWrap("aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo", 40)).toBe("aaa bbb ccc ddd eee fff ggg hhh iii jjj\nkkk lll mmm nnn ooo")
+    expect(
+      h.boxWrap("aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo", 40)
+    ).toBe("aaa bbb ccc ddd eee fff ggg hhh iii jjj\nkkk lll mmm nnn ooo")
     expect(h.preformatted("one\n  two")).toBe(true)
   })
 
@@ -299,7 +310,9 @@ describe("version and errors", () => {
 
   it("error() reports like commander", () => {
     const p = new Probe()
-    p.program.action((_a, _o, cmd) => { cmd.error("error: bad things", { exitCode: 3, code: "my.code" }) })
+    p.program.action(
+      (_a, _o, cmd) => { cmd.error("error: bad things", { exitCode: 3, code: "my.code" }) }
+    )
     expect(p.run([])).toBe("3 my.code")
     expect(p.err).toBe("error: bad things\n")
   })
@@ -319,8 +332,12 @@ describe("version and errors", () => {
 
 describe("suggestions", () => {
   it("suggests the closest candidates", () => {
-    expect(suggestSimilar("--verbos", ["--verbose", "--version"])).toBe("\n(Did you mean --verbose?)")
-    expect(suggestSimilar("tst", ["test", "tset", "xyz"])).toBe("\n(Did you mean one of test, tset?)")
+    expect(
+      suggestSimilar("--verbos", ["--verbose", "--version"])
+    ).toBe("\n(Did you mean --verbose?)")
+    expect(
+      suggestSimilar("tst", ["test", "tset", "xyz"])
+    ).toBe("\n(Did you mean one of test, tset?)")
     expect(suggestSimilar("zzz", ["test"])).toBe("")
   })
 })

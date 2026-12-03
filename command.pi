@@ -40,7 +40,10 @@ export struct OutputConfiguration {
 class Output {
   public writeOut: (str: string) => void = (str: string) => print(str)
   public writeErr: (str: string) => void = (str: string) => writeStderr(str)
-  public outputError: (str: string, write: (str: string) => void) => void = (str: string, write: (str: string) => void) => write(str)
+  public outputError: (str: string, write: (str: string) => void) => void = (
+    str: string,
+    write: (str: string) => void
+  ) => write(str)
   // (The terminal's width, as commander's `process.stdout.columns`; 80 when it isn't one.)
   public getOutHelpWidth: () => int = () => stdout.columns ?? 80
   public getErrHelpWidth: () => int = () => stderr.columns ?? 80
@@ -123,7 +126,11 @@ class HookEntry {
 }
 
 class HelpText {
-  constructor(public position: string, public text: string, public fn: ((context: AddHelpTextContext) => string)? = null) {}
+  constructor(
+    public position: string,
+    public text: string,
+    public fn: ((context: AddHelpTextContext) => string)? = null
+  ) {}
 }
 
 /// What a function given to `addHelpText` gets: whether the help is for an error (written to
@@ -315,7 +322,9 @@ export class Command {
   public addCommand(cmd: Command, opts: CommandOptions): Command {
     const isDefault = opts.isDefault ?? false
     const hidden = opts.hidden ?? false
-    if (cmd.cmdName == "") panic("Command passed to .addCommand() must have a name\n- specify the name in Command constructor or using .name()")
+    if (cmd.cmdName == "") panic(
+      "Command passed to .addCommand() must have a name\n- specify the name in Command constructor or using .name()"
+    )
     if (isDefault) defaultCommandName = cmd.cmdName
     if (hidden) cmd.hiddenCommand = true
     registerCommand(cmd)
@@ -334,7 +343,12 @@ export class Command {
   }
 
   /// `argument` with a parser for its text: `argument("<n>", "count", parseInteger, 1)`.
-  public argument(name: string, description: string, parser: Parser, defaultValue: Default? = null): Command {
+  public argument(
+    name: string,
+    description: string,
+    parser: Parser,
+    defaultValue: Default? = null
+  ): Command {
     return addArgument(makeArgument(name, description, parser, defaultValue))
   }
 
@@ -347,7 +361,9 @@ export class Command {
   }
 
   public addArgument(arg: Argument): Command {
-    if (registeredArguments.length > 0 && registeredArguments[registeredArguments.length - 1].variadic) {
+    if (registeredArguments.length > 0 && registeredArguments[
+      registeredArguments.length - 1
+    ].variadic) {
       panic(`only the last argument can be variadic '${registeredArguments[registeredArguments.length - 1].name()}'`)
     }
     if (arg.required && arg.defaultValue != null && arg.parseArg == null) {
@@ -418,7 +434,10 @@ export class Command {
   }
 
   /// The help command's name, arguments and description (`help [command]`).
-  public helpCommand(nameAndArgs: string, description: string = "display help for command"): Command {
+  public helpCommand(
+    nameAndArgs: string,
+    description: string = "display help for command"
+  ): Command {
     addImplicitHelpCommand = true
     const trimmed = nameAndArgs.trim()
     const space = trimmed.indexOf(" ")
@@ -433,7 +452,11 @@ export class Command {
 
   /// The help command, when this command has one.
   public getHelpCommand(): Command? {
-    const implicit = addImplicitHelpCommand ?? (commands.length > 0 && actionSync == null && actionAsync_ == null && findCommand("help") == null)
+    const implicit = addImplicitHelpCommand ?? (
+      commands.length > 0 && actionSync == null && actionAsync_ == null && findCommand(
+        "help"
+      ) == null
+    )
     if (!implicit) return null
     if (helpCommandValue == null) {
       helpCommand("help [command]")
@@ -510,19 +533,33 @@ export class Command {
 
   /// `option` with a parser, which turns the text into the value (`parseInteger`, `collect`,
   /// your own) and gets the value so far, starting with the default.
-  public option(flags: string, description: string, parser: Parser, defaultValue: Default? = null): Command {
+  public option(
+    flags: string,
+    description: string,
+    parser: Parser,
+    defaultValue: Default? = null
+  ): Command {
     return addOption(makeOption(flags, description, parser, defaultValue))
   }
 
   /// `option` for an option that must be given (or have a default).
-  public requiredOption(flags: string, description: string = "", defaultValue: Default? = null): Command {
+  public requiredOption(
+    flags: string,
+    description: string = "",
+    defaultValue: Default? = null
+  ): Command {
     const o = makeOption(flags, description, null, defaultValue)
     o.makeOptionMandatory()
     return addOption(o)
   }
 
   /// `requiredOption` with a parser.
-  public requiredOption(flags: string, description: string, parser: Parser, defaultValue: Default? = null): Command {
+  public requiredOption(
+    flags: string,
+    description: string,
+    parser: Parser,
+    defaultValue: Default? = null
+  ): Command {
     const o = makeOption(flags, description, parser, defaultValue)
     o.makeOptionMandatory()
     return addOption(o)
@@ -545,7 +582,11 @@ export class Command {
   }
 
   /// Sets the version and adds the option that shows it (`-V, --version`).
-  public version(str: string, flags: string = "-V, --version", description: string = "output the version number"): Command {
+  public version(
+    str: string,
+    flags: string = "-V, --version",
+    description: string = "output the version number"
+  ): Command {
     versionText = str
     const o = createOption(flags, description)
     versionOptionName = o.attributeName()
@@ -590,7 +631,10 @@ export class Command {
   /// The help option, unless it's turned off.
   public getHelpOption(): Option? {
     if (helpOptionDisabled) return null
-    if (helpOptionValue == null) helpOptionValue = createOption("-h, --help", "display help for command")
+    if (helpOptionValue == null) helpOptionValue = createOption(
+      "-h, --help",
+      "display help for command"
+    )
     return helpOptionValue
   }
 
@@ -832,7 +876,7 @@ export class Command {
   /// it are written and end the process, unless `exitOverride` makes them a `CommanderError`.
   ///
   /// Without `argv`, the program's arguments. `argv` is the arguments alone unless
-  /// `parseOptions.from` says otherwise (commander's default for an array is `"node"`; a pico
+  /// `parseOptions.from` says otherwise (commander's default for an array is `"node"`; a pikoc
   /// program's arguments don't start with a runtime).
   public parse(argv: string[]? = null, parseOptions: ParseOptions? = null): Command throws Error {
     prepareForParse()
@@ -843,7 +887,10 @@ export class Command {
 
   /// `parse` for async actions and hooks: each is awaited before the parse goes on (a
   /// subcommand is parsed after its `preSubcommand` hooks, its action after `preAction`).
-  public async parseAsync(argv: string[]? = null, parseOptions: ParseOptions? = null): Promise<Command> throws Error {
+  public async parseAsync(
+    argv: string[]? = null,
+    parseOptions: ParseOptions? = null
+  ): Promise<Command> throws Error {
     prepareForParse()
     const runner = new Runner(true)
     parseCommand([], prepareUserArgs(argv, parseOptions), runner)
@@ -1045,7 +1092,12 @@ export class Command {
     const strip = output.stripColor
     const write = (str: string) => base(if (colors) str else strip(str))
     const chain = commandAndAncestors()
-    for (let i = chain.length - 1; i >= 0; i--) chain[i].writeHelpTexts("beforeAll", write, error, this)
+    for (let i = chain.length - 1; i >= 0; i--) chain[i].writeHelpTexts(
+      "beforeAll",
+      write,
+      error,
+      this
+    )
     writeHelpTexts("before", write, error, this)
     write(helpText(error))
     writeHelpTexts("after", write, error, this)
@@ -1122,7 +1174,12 @@ export class Command {
     return out
   }
 
-  private writeHelpTexts(position: string, write: (str: string) => void, error: bool, command: Command): void {
+  private writeHelpTexts(
+    position: string,
+    write: (str: string) => void,
+    error: bool,
+    command: Command
+  ): void {
     for (const t of helpTexts) {
       if (t.position != position) continue
       const fn = t.fn
@@ -1134,7 +1191,9 @@ export class Command {
 
   private checkHelpTextPosition(position: string): void {
     if (position != "beforeAll" && position != "before" && position != "after" && position != "afterAll") {
-      panic(`Unexpected value for position to addHelpText.\nExpecting one of 'beforeAll', 'before', 'after', 'afterAll'`)
+      panic(
+        `Unexpected value for position to addHelpText.\nExpecting one of 'beforeAll', 'before', 'after', 'afterAll'`
+      )
     }
   }
 
@@ -1176,14 +1235,24 @@ export class Command {
     options.push(option)
   }
 
-  private makeArgument(name: string, description: string, parser: Parser?, defaultValue: Default?): Argument {
+  private makeArgument(
+    name: string,
+    description: string,
+    parser: Parser?,
+    defaultValue: Default?
+  ): Argument {
     const arg = createArgument(name, description)
     if (parser != null) arg.argParser(parser)
     if (defaultValue != null) arg.default(defaultValue)
     return arg
   }
 
-  private makeOption(flags: string, description: string, parser: Parser?, defaultValue: Default?): Option {
+  private makeOption(
+    flags: string,
+    description: string,
+    parser: Parser?,
+    defaultValue: Default?
+  ): Option {
     const o = createOption(flags, description)
     if (parser != null) o.argParser(parser)
     if (defaultValue != null) o.default(defaultValue)
@@ -1271,11 +1340,21 @@ export class Command {
         }
       }
     }
-    const v = value ?? (if (option.negate) Value.Bool(false) else if (option.isBoolean() || option.optional) Value.Bool(true) else Value.Str(""))
+    const v = value ?? (
+      if (option.negate) Value.Bool(
+        false
+      ) else if (option.isBoolean() || option.optional) Value.Bool(true) else Value.Str("")
+    )
     setOptionValueWithSource(name, v, "cli")
   }
 
-  private callParseArg(parser: Parser?, choices: string[]?, value: Value, previous: Value?, invalidMessage: string): Value throws Error {
+  private callParseArg(
+    parser: Parser?,
+    choices: string[]?,
+    value: Value,
+    previous: Value?,
+    invalidMessage: string
+  ): Value throws Error {
     const text = value.text()
     if (choices != null && !choices.includes(text)) {
       fail(`${invalidMessage} Allowed choices are ${choices.join(", ")}.`, 1, "commander.invalidArgument")
@@ -1292,7 +1371,11 @@ export class Command {
     fail(`error: option '${option.flags}' argument missing`, 1, "commander.optionMissingArgument")
   }
 
-  private parseCommand(operandsBefore: string[], unknownBefore: string[], runner: Runner): void throws Error {
+  private parseCommand(
+    operandsBefore: string[],
+    unknownBefore: string[],
+    runner: Runner
+  ): void throws Error {
     const parsed = parseOptions(unknownBefore)
     parseOptionsEnv()
     parseOptionsImplied()
@@ -1372,7 +1455,12 @@ export class Command {
     }
   }
 
-  private dispatchSubcommand(name: string, operands: string[], unknown: string[], runner: Runner): void throws Error {
+  private dispatchSubcommand(
+    name: string,
+    operands: string[],
+    unknown: string[],
+    runner: Runner
+  ): void throws Error {
     const sub = findCommand(name)
     if (sub == null) {
       showHelp(true)
@@ -1471,7 +1559,9 @@ export class Command {
       if (value == null) continue
       const key = option.attributeName()
       const source = getOptionValueSource(key)
-      if (getOptionValue(key) == null || source == "default" || source == "config" || source == "env") {
+      if (getOptionValue(
+        key
+      ) == null || source == "default" || source == "config" || source == "env") {
         if (option.required || option.optional) {
           emitOption(option, value)
         } else {
@@ -1553,7 +1643,10 @@ export class Command {
         if (t.attributeName() != key) continue
         if (t.negate) negative = t else positive = t
       }
-      if (negative != null && value != null && sameValue(value, negative.presetArg ?? Value.Bool(false))) {
+      if (negative != null && value != null && sameValue(
+        value,
+        negative.presetArg ?? Value.Bool(false)
+      )) {
         best = negative
       } else if (positive != null) {
         best = positive
@@ -1604,7 +1697,11 @@ export class Command {
         fail(`error: missing required argument '${a.name()}'`, 1, "commander.missingArgument")
       }
     }
-    if (!allowExcess && (registeredArguments.length == 0 || !registeredArguments[registeredArguments.length - 1].variadic) &&
+    if (!allowExcess && (
+      registeredArguments.length == 0 || !registeredArguments[
+        registeredArguments.length - 1
+      ].variadic
+    ) &&
         given.length > registeredArguments.length) {
       const expected = registeredArguments.length
       const s = if (expected == 1) "" else "s"

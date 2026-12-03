@@ -152,7 +152,7 @@ export class Help {
 
   /// The items in groups (commander 14's `groupItems`): the groups in the order they first
   /// appear in `all` (the command's own, hidden ones too), then in `visible`; each with its
-  /// visible items in order. Not virtual: pico's generic methods can't be (E0358).
+  /// visible items in order. Not virtual: pikoc's generic methods can't be (E0358).
   public groupItems<T>(all: T[], visible: T[], groupOf: (item: T) => string): [string, T[]][] {
     const out: [string, T[]][] = []
     const find = (g: string): int => {
@@ -243,25 +243,37 @@ export class Help {
 
   public virtual longestSubcommandTermLength(cmd: Command): int {
     let n = 0
-    for (const c of visibleCommands(cmd)) n = Math.max(n, displayWidth(styleSubcommandTerm(subcommandTerm(c))))
+    for (const c of visibleCommands(cmd)) n = Math.max(
+      n,
+      displayWidth(styleSubcommandTerm(subcommandTerm(c)))
+    )
     return n
   }
 
   public virtual longestOptionTermLength(cmd: Command): int {
     let n = 0
-    for (const o of visibleOptions(cmd)) n = Math.max(n, displayWidth(styleOptionTerm(optionTerm(o))))
+    for (const o of visibleOptions(cmd)) n = Math.max(
+      n,
+      displayWidth(styleOptionTerm(optionTerm(o)))
+    )
     return n
   }
 
   public virtual longestGlobalOptionTermLength(cmd: Command): int {
     let n = 0
-    for (const o of visibleGlobalOptions(cmd)) n = Math.max(n, displayWidth(styleOptionTerm(optionTerm(o))))
+    for (const o of visibleGlobalOptions(cmd)) n = Math.max(
+      n,
+      displayWidth(styleOptionTerm(optionTerm(o)))
+    )
     return n
   }
 
   public virtual longestArgumentTermLength(cmd: Command): int {
     let n = 0
-    for (const a of visibleArguments(cmd)) n = Math.max(n, displayWidth(styleArgumentTerm(argumentTerm(a))))
+    for (const a of visibleArguments(cmd)) n = Math.max(
+      n,
+      displayWidth(styleArgumentTerm(argumentTerm(a)))
+    )
     return n
   }
 
@@ -296,7 +308,9 @@ export class Help {
     if (choices != null) extra.push(`choices: ${choices.map((c: string) => JSON.stringify(c)).join(", ")}`)
     const def = option.defaultValue
     if (def != null) {
-      const showDefault = option.required || option.optional || (option.isBoolean() && def is Value.Bool(_))
+      const showDefault = option.required || option.optional || (
+        option.isBoolean() && def is Value.Bool(_)
+      )
       if (showDefault) extra.push(`default: ${option.defaultValueDescription ?? def.json()}`)
     }
     const preset = option.presetArg
@@ -341,11 +355,17 @@ export class Help {
     const remainingWidth = (helpWidth ?? 80) - termWidth - spacerWidth - 2
     let formatted = description
     if (remainingWidth >= minWidthToWrap && !preformatted(description)) {
-      formatted = boxWrap(description, remainingWidth).replaceAll("\n", "\n" + " ".repeat(termWidth + spacerWidth))
+      formatted = boxWrap(description, remainingWidth).replaceAll(
+        "\n",
+        "\n" + " ".repeat(termWidth + spacerWidth)
+      )
     }
     // (Padded by how wide the term shows: colour codes take no room.)
     const padded = term + " ".repeat(Math.max(0, termWidth - displayWidth(term)))
-    return itemIndent + padded + " ".repeat(spacerWidth) + formatted.replaceAll("\n", "\n" + itemIndent)
+    return itemIndent + padded + " ".repeat(spacerWidth) + formatted.replaceAll(
+      "\n",
+      "\n" + itemIndent
+    )
   }
 
   /// A heading, its items and an empty line; nothing without items.
@@ -377,7 +397,10 @@ export class Help {
   /// methods; this uses its own, so `helper` is `this` in practice.)
   public virtual formatHelp(cmd: Command, _helper: Help): string {
     const termWidth = padWidth(cmd)
-    const item = (term: string, description: string): string => formatItem(term, termWidth, description)
+    const item = (
+      term: string,
+      description: string
+    ): string => formatItem(term, termWidth, description)
     let output: string[] = [`${styleTitle("Usage:")} ${styleUsage(commandUsage(cmd))}`, ""]
     const description = commandDescription(cmd)
     if (description != "") {
@@ -385,17 +408,36 @@ export class Help {
       output.push("")
     }
     output = output.concat(formatItemList("Arguments:",
-      visibleArguments(cmd).map((a: Argument) => item(styleArgumentTerm(argumentTerm(a)), styleArgumentDescription(argumentDescription(a))))))
+      visibleArguments(cmd).map(
+        (a: Argument) => item(
+          styleArgumentTerm(argumentTerm(a)),
+          styleArgumentDescription(argumentDescription(a))
+        )
+      )))
     // Options and commands in their groups (commander 14's `helpGroup`), "Options:" and
     // "Commands:" by default.
-    const optionGroups = groupItems(cmd.options, visibleOptions(cmd), (o: Option) => o.helpGroupHeading ?? "Options:")
+    const optionGroups = groupItems(
+      cmd.options,
+      visibleOptions(cmd),
+      (o: Option) => o.helpGroupHeading ?? "Options:"
+    )
     for (const [heading, opts] of optionGroups) {
       output = output.concat(formatItemList(heading,
-        opts.map((o: Option) => item(styleOptionTerm(optionTerm(o)), styleOptionDescription(optionDescription(o))))))
+        opts.map(
+          (o: Option) => item(
+            styleOptionTerm(optionTerm(o)),
+            styleOptionDescription(optionDescription(o))
+          )
+        )))
     }
     if (showGlobalOptions) {
       output = output.concat(formatItemList("Global Options:",
-        visibleGlobalOptions(cmd).map((o: Option) => item(styleOptionTerm(optionTerm(o)), styleOptionDescription(optionDescription(o))))))
+        visibleGlobalOptions(cmd).map(
+          (o: Option) => item(
+            styleOptionTerm(optionTerm(o)),
+            styleOptionDescription(optionDescription(o))
+          )
+        )))
     }
     const commandGroups = groupItems(cmd.commands, visibleCommands(cmd), (c: Command) => {
       const g = c.helpGroup()
@@ -403,7 +445,12 @@ export class Help {
     })
     for (const [heading, cmds] of commandGroups) {
       output = output.concat(formatItemList(heading,
-        cmds.map((c: Command) => item(styleSubcommandTerm(subcommandTerm(c)), styleSubcommandDescription(subcommandDescription(c))))))
+        cmds.map(
+          (c: Command) => item(
+            styleSubcommandTerm(subcommandTerm(c)),
+            styleSubcommandDescription(subcommandDescription(c))
+          )
+        )))
     }
     return output.join("\n")
   }

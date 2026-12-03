@@ -1,8 +1,8 @@
 // commander's README example: a program with subcommands.
 //
-//   pico run examples/string-util.pi -- split --separator=/ a/b/c
-//   pico run examples/string-util.pi -- split --first a,b,c
-//   pico run examples/string-util.pi -- --help
+//   pikoc run examples/string-util.pi -- split --separator=/ a/b/c
+//   pikoc run examples/string-util.pi -- split --first a,b,c
+//   pikoc run examples/string-util.pi -- --help
 import { Command } from "../index"
 
 const program = new Command()

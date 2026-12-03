@@ -1,6 +1,14 @@
 // Arguments, subcommands, actions, hooks and the async parse.
 import { describe, it, expect } from "std/test"
-import { Argument, Command, CommanderError, Value, Values, parseInteger, parseNumber } from "./index"
+import {
+  Argument,
+  Command,
+  CommanderError,
+  Value,
+  Values,
+  parseInteger,
+  parseNumber
+} from "./index"
 
 class Probe {
   public out: string = ""
@@ -59,7 +67,9 @@ describe("arguments", () => {
     p.program.parse(["7", "slow"])
     expect(p.program.processedArgs.int("n") ?? 0).toBe(7)
     expect(p.fails(["7", "medium"])).toBe("commander.invalidArgument")
-    expect(p.err).toBe("error: command-argument value 'medium' is invalid for argument 'mode'. Allowed choices are fast, slow.\n")
+    expect(p.err).toBe(
+      "error: command-argument value 'medium' is invalid for argument 'mode'. Allowed choices are fast, slow.\n"
+    )
   })
 
   it("missing and excess", () => {
@@ -74,7 +84,9 @@ describe("arguments", () => {
   it("only the last can be variadic", () => {
     const p = new Probe()
     p.program.argument("<files...>")
-    expect(() => { p.program.argument("<other>") }).toPanic("only the last argument can be variadic")
+    expect(() => { p.program.argument("<other>") }).toPanic(
+      "only the last argument can be variadic"
+    )
   })
 })
 
@@ -89,13 +101,17 @@ describe("subcommands", () => {
         seen = `${cmd.name()} ${args} ${opts} ${cmd.optsWithGlobals()}`
       })
     p.program.parse(["cl", "repo", "--depth", "1", "-g"])
-    expect(seen).toBe("clone { source: \"repo\", destination: null } { depth: \"1\" } { depth: \"1\", global: true }")
+    expect(seen).toBe(
+      "clone { source: \"repo\", destination: null } { depth: \"1\" } { depth: \"1\", global: true }"
+    )
   })
 
   it("a default command runs without its name", () => {
     const p = new Probe()
     let ran = ""
-    p.program.command("serve", { isDefault: true }).option("-p <port>").action((_a, opts, _c) => { ran = opts.string("p") ?? "" })
+    p.program.command("serve", { isDefault: true }).option("-p <port>").action(
+      (_a, opts, _c) => { ran = opts.string("p") ?? "" }
+    )
     p.program.command("build").action((_a, _o, _c) => { ran = "build" })
     p.program.parse(["-p", "80"])
     expect(ran).toBe("80")
@@ -191,7 +207,9 @@ describe("parseAsync", () => {
 describe("commander's overloaded methods", () => {
   it("name, description, summary, usage, alias and version read back", () => {
     const p = new Probe()
-    p.program.name("tool").description("does things").summary("things").usage("[opts] <x>").version("1.2.3")
+    p.program.name("tool").description(
+      "does things"
+    ).summary("things").usage("[opts] <x>").version("1.2.3")
     const sub = p.program.command("run").alias("r").aliases(["go"])
     expect(p.program.name()).toBe("tool")
     expect(p.program.description()).toBe("does things")
@@ -205,7 +223,12 @@ describe("commander's overloaded methods", () => {
 
   it("arguments and options take a parser before the default, as in commander", () => {
     const p = new Probe()
-    p.program.argument("[n]", "count", parseInteger, 5).requiredOption("-p, --port <n>", "port", parseInteger, 80)
+    p.program.argument("[n]", "count", parseInteger, 5).requiredOption(
+      "-p, --port <n>",
+      "port",
+      parseInteger,
+      80
+    )
     p.program.parse([])
     expect(p.program.processedArgs.int(0) ?? 0).toBe(5)
     expect(p.program.opts().int("port") ?? 0).toBe(80)
@@ -232,7 +255,9 @@ describe("commander's overloaded methods", () => {
     p.program.addCommand(new Command("extra"), { hidden: true })
     const help = p.program.helpInformation()
     expect(help).toContain("shown")
-    expect(help.includes("secret") || help.includes("extra") || help.includes("help [command]")).toBe(false)
+    expect(
+      help.includes("secret") || help.includes("extra") || help.includes("help [command]")
+    ).toBe(false)
   })
 
   it("help({ error: true }) writes to stderr and exits with 1", () => {
@@ -252,7 +277,9 @@ describe("commander's overloaded methods", () => {
     const p = new Probe()
     p.program.name("t").showHelpAfterError()
     expect(p.fails(["--nope"])).toBe("commander.unknownOption")
-    expect(p.err).toBe("error: unknown option '--nope'\n\nUsage: t [options]\n\nOptions:\n  -h, --help  display help for command\n")
+    expect(p.err).toBe(
+      "error: unknown option '--nope'\n\nUsage: t [options]\n\nOptions:\n  -h, --help  display help for command\n"
+    )
   })
 })
 
@@ -296,7 +323,9 @@ describe("0.2", () => {
     p.program.name("t").addHelpText("after", (ctx) => `after ${ctx.command.name()} ${ctx.error}`)
       .addHelpText("before", (_ctx) => "")
     p.program.outputHelp()
-    expect(p.out).toBe("Usage: t [options]\n\nOptions:\n  -h, --help  display help for command\nafter t false\n")
+    expect(p.out).toBe(
+      "Usage: t [options]\n\nOptions:\n  -h, --help  display help for command\nafter t false\n"
+    )
     p.program.outputHelp({ error: true })
     expect(p.err.endsWith("after t true\n")).toBe(true)
   })
@@ -318,15 +347,17 @@ async function preSubcommandChangesTheSubcommand(): Promise<void> throws Error {
   const p = new Probe()
   p.program.hook("preSubcommand", async (_t, sub) => {
     await Promise.resolve(0)
-    preSubcommandLog.push(`pre ${sub.name()}`)
     sub.option("--late <v>", "added by the hook")
+    preSubcommandLog.push(`pre ${sub.name()}`)
   })
   p.program.hook("preAction", async (_t, a) => { preSubcommandLog.push(`preAction ${a.name()}`) })
   p.program.command("run").option("--early").action((_args, opts, _cmd) => {
     preSubcommandLog.push(`run ${opts.json()}`)
   })
   await p.program.parseAsync(["run", "--early", "--late", "x"])
-  expect(preSubcommandLog).toEqual(["pre run", "preAction run", "run {\"early\":true,\"late\":\"x\"}"])
+  expect(preSubcommandLog).toEqual(
+    ["pre run", "preAction run", "run {\"early\":true,\"late\":\"x\"}"]
+  )
 }
 
 function packages(): Probe {
@@ -336,7 +367,11 @@ function packages(): Probe {
     writeErr: (s: string) => { p.err += s },
     getOutHelpWidth: () => 80,
   })
-  p.program.command("install [pkg]", "install one").command("remove", "remove one", { executableFile: "pm-rm" })
+  p.program.command("install [pkg]", "install one").command(
+    "remove",
+    "remove one",
+    { executableFile: "pm-rm" }
+  )
   p.program.command("list").description("list them")
   return p
 }
@@ -385,7 +420,11 @@ Commands:
   it("says where it looked for a missing executable subcommand", missingExecutables)
 
   it("parses again from the state before the first parse", () => {
-    const p = new Command().exitOverride().option("-n, --num <n>", "a number", "1").option("-v, --verbose")
+    const p = new Command().exitOverride().option(
+      "-n, --num <n>",
+      "a number",
+      "1"
+    ).option("-v, --verbose")
     p.action((_a, _o, _c) => {})
     const sub = p.command("go").option("--fast").action((_a, _o, _c) => {})
     p.parse(["node", "tool.js", "-v", "-n", "5"], { from: "node" })
@@ -397,7 +436,10 @@ Commands:
     expect(sub.opts().json()).toBe("{}")
   })
 
-  it("parseAsync awaits preSubcommand hooks before parsing the subcommand", preSubcommandChangesTheSubcommand)
+  it(
+    "parseAsync awaits preSubcommand hooks before parsing the subcommand",
+    preSubcommandChangesTheSubcommand
+  )
 
   it("parse takes where its arguments come from", () => {
     const seen: string[] = []
