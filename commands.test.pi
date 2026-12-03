@@ -84,9 +84,9 @@ describe("arguments", () => {
   it("only the last can be variadic", () => {
     const p = new Probe()
     p.program.argument("<files...>")
-    expect(() => { p.program.argument("<other>") }).toPanic(
-      "only the last argument can be variadic"
-    )
+    expect(() => {
+      p.program.argument("<other>")
+    }).toPanic("only the last argument can be variadic")
   })
 })
 
@@ -207,9 +207,7 @@ describe("parseAsync", () => {
 describe("commander's overloaded methods", () => {
   it("name, description, summary, usage, alias and version read back", () => {
     const p = new Probe()
-    p.program.name("tool").description(
-      "does things"
-    ).summary("things").usage("[opts] <x>").version("1.2.3")
+    p.program.name("tool").description("does things").summary("things").usage("[opts] <x>").version("1.2.3")
     const sub = p.program.command("run").alias("r").aliases(["go"])
     expect(p.program.name()).toBe("tool")
     expect(p.program.description()).toBe("does things")
@@ -255,9 +253,8 @@ describe("commander's overloaded methods", () => {
     p.program.addCommand(new Command("extra"), { hidden: true })
     const help = p.program.helpInformation()
     expect(help).toContain("shown")
-    expect(
-      help.includes("secret") || help.includes("extra") || help.includes("help [command]")
-    ).toBe(false)
+    expect(help.includes("secret") || help.includes("extra") ||
+        help.includes("help [command]")).toBe(false)
   })
 
   it("help({ error: true }) writes to stderr and exits with 1", () => {
@@ -355,9 +352,11 @@ async function preSubcommandChangesTheSubcommand(): Promise<void> throws Error {
     preSubcommandLog.push(`run ${opts.json()}`)
   })
   await p.program.parseAsync(["run", "--early", "--late", "x"])
-  expect(preSubcommandLog).toEqual(
-    ["pre run", "preAction run", "run {\"early\":true,\"late\":\"x\"}"]
-  )
+  expect(preSubcommandLog).toEqual([
+    "pre run",
+    "preAction run",
+    "run {\"early\":true,\"late\":\"x\"}"
+  ])
 }
 
 function packages(): Probe {

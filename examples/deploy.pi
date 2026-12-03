@@ -17,9 +17,12 @@ program
   .name("deploy")
   .description("Deploy an app to an environment")
   .version("2.1.0")
-  .configureHelp(
-    { styleTitle: bold, styleOptionTerm: cyan, styleSubcommandTerm: cyan, styleArgumentTerm: cyan }
-  )
+  .configureHelp({
+    styleTitle: bold,
+    styleOptionTerm: cyan,
+    styleSubcommandTerm: cyan,
+    styleArgumentTerm: cyan
+  })
   .showHelpAfterError("(add --help for additional information)")
   .exitOverride()
   .option("-v, --verbose", "say what is happening")
@@ -38,9 +41,7 @@ program
   })
   .addHelpText(
     "after",
-    (
-      ctx
-    ) => if (ctx.error) "" else "\nExamples:\n  $ deploy up staging --host example.com\n  $ deploy rollback production r41"
+    (ctx) => if (ctx.error) "" else "\nExamples:\n  $ deploy up staging --host example.com\n  $ deploy rollback production r41"
   )
 
 const environment = new Argument("<env>", "where to deploy").choices(["staging", "production"])

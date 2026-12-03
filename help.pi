@@ -308,9 +308,8 @@ export class Help {
     if (choices != null) extra.push(`choices: ${choices.map((c: string) => JSON.stringify(c)).join(", ")}`)
     const def = option.defaultValue
     if (def != null) {
-      const showDefault = option.required || option.optional || (
-        option.isBoolean() && def is Value.Bool(_)
-      )
+      const showDefault = option.required || option.optional ||
+        (option.isBoolean() && def is Value.Bool(_))
       if (showDefault) extra.push(`default: ${option.defaultValueDescription ?? def.json()}`)
     }
     const preset = option.presetArg
@@ -362,10 +361,7 @@ export class Help {
     }
     // (Padded by how wide the term shows: colour codes take no room.)
     const padded = term + " ".repeat(Math.max(0, termWidth - displayWidth(term)))
-    return itemIndent + padded + " ".repeat(spacerWidth) + formatted.replaceAll(
-      "\n",
-      "\n" + itemIndent
-    )
+    return itemIndent + padded + " ".repeat(spacerWidth) + formatted.replaceAll("\n", "\n" + itemIndent)
   }
 
   /// A heading, its items and an empty line; nothing without items.

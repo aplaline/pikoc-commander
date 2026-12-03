@@ -161,9 +161,10 @@ AFTER
       "An application for pizza ordering, with a description long enough that it has to"
     )
     const h = new Help()
-    expect(
-      h.boxWrap("aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo", 40)
-    ).toBe("aaa bbb ccc ddd eee fff ggg hhh iii jjj\nkkk lll mmm nnn ooo")
+    expect(h.boxWrap(
+      "aaa bbb ccc ddd eee fff ggg hhh iii jjj kkk lll mmm nnn ooo",
+      40
+    )).toBe("aaa bbb ccc ddd eee fff ggg hhh iii jjj\nkkk lll mmm nnn ooo")
     expect(h.preformatted("one\n  two")).toBe(true)
   })
 
@@ -310,9 +311,9 @@ describe("version and errors", () => {
 
   it("error() reports like commander", () => {
     const p = new Probe()
-    p.program.action(
-      (_a, _o, cmd) => { cmd.error("error: bad things", { exitCode: 3, code: "my.code" }) }
-    )
+    p.program.action((_a, _o, cmd) => {
+      cmd.error("error: bad things", { exitCode: 3, code: "my.code" })
+    })
     expect(p.run([])).toBe("3 my.code")
     expect(p.err).toBe("error: bad things\n")
   })

@@ -361,9 +361,8 @@ export class Command {
   }
 
   public addArgument(arg: Argument): Command {
-    if (registeredArguments.length > 0 && registeredArguments[
-      registeredArguments.length - 1
-    ].variadic) {
+    if (registeredArguments.length > 0 &&
+        registeredArguments[registeredArguments.length - 1].variadic) {
       panic(`only the last argument can be variadic '${registeredArguments[registeredArguments.length - 1].name()}'`)
     }
     if (arg.required && arg.defaultValue != null && arg.parseArg == null) {
@@ -453,9 +452,8 @@ export class Command {
   /// The help command, when this command has one.
   public getHelpCommand(): Command? {
     const implicit = addImplicitHelpCommand ?? (
-      commands.length > 0 && actionSync == null && actionAsync_ == null && findCommand(
-        "help"
-      ) == null
+      commands.length > 0 && actionSync == null && actionAsync_ == null &&
+        findCommand("help") == null
     )
     if (!implicit) return null
     if (helpCommandValue == null) {
@@ -1190,7 +1188,8 @@ export class Command {
   }
 
   private checkHelpTextPosition(position: string): void {
-    if (position != "beforeAll" && position != "before" && position != "after" && position != "afterAll") {
+    if (position != "beforeAll" && position != "before" && position != "after" &&
+        position != "afterAll") {
       panic(
         `Unexpected value for position to addHelpText.\nExpecting one of 'beforeAll', 'before', 'after', 'afterAll'`
       )
@@ -1340,11 +1339,8 @@ export class Command {
         }
       }
     }
-    const v = value ?? (
-      if (option.negate) Value.Bool(
-        false
-      ) else if (option.isBoolean() || option.optional) Value.Bool(true) else Value.Str("")
-    )
+    const v = value ??
+      (if (option.negate) Value.Bool(false) else if (option.isBoolean() || option.optional) Value.Bool(true) else Value.Str(""))
     setOptionValueWithSource(name, v, "cli")
   }
 
@@ -1559,9 +1555,8 @@ export class Command {
       if (value == null) continue
       const key = option.attributeName()
       const source = getOptionValueSource(key)
-      if (getOptionValue(
-        key
-      ) == null || source == "default" || source == "config" || source == "env") {
+      if (getOptionValue(key) == null || source == "default" || source == "config" ||
+          source == "env") {
         if (option.required || option.optional) {
           emitOption(option, value)
         } else {
@@ -1643,10 +1638,8 @@ export class Command {
         if (t.attributeName() != key) continue
         if (t.negate) negative = t else positive = t
       }
-      if (negative != null && value != null && sameValue(
-        value,
-        negative.presetArg ?? Value.Bool(false)
-      )) {
+      if (negative != null && value != null &&
+          sameValue(value, negative.presetArg ?? Value.Bool(false))) {
         best = negative
       } else if (positive != null) {
         best = positive
@@ -1698,9 +1691,8 @@ export class Command {
       }
     }
     if (!allowExcess && (
-      registeredArguments.length == 0 || !registeredArguments[
-        registeredArguments.length - 1
-      ].variadic
+      registeredArguments.length == 0 ||
+        !registeredArguments[registeredArguments.length - 1].variadic
     ) &&
         given.length > registeredArguments.length) {
       const expected = registeredArguments.length
