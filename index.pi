@@ -1,4 +1,4 @@
-// pico-commander: commander.js for Pico. Command-line options, arguments, subcommands and
+// pikoc-commander: commander.js for Pikoc. Command-line options, arguments, subcommands and
 // help, with the same API wherever the language allows it (README.md lists the differences).
 export { Argument, humanReadableArgName } from "./argument"
 export {
@@ -9,5 +9,17 @@ export {
 export { CommanderError, InvalidArgumentError } from "./errors"
 export { Help, HelpConfiguration, HelpContextOptions, stripColor } from "./help"
 export { Option } from "./option"
-export { Default, Parser, Value, Values, collect, increase, jsonValue, parseInteger, parseNumber, textValue, truthy } from "./value"
+export {
+  Default,
+  Parser,
+  Value,
+  Values,
+  collect,
+  increase,
+  jsonValue,
+  parseInteger,
+  parseNumber,
+  textValue,
+  truthy
+} from "./value"
 export { program } from "./program"

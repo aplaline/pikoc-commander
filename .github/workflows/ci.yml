@@ -11,7 +11,7 @@ permissions:
 env:
   # 0.9.0 is the first release with std/text, std/term, std/fmt's wrap and Writer.hasColors(),
   # which suggestions, help and colours use (0.8.0 brought argv0 and execPath()).
-  PICO_VERSION: 0.9.0
+  PIKOC_VERSION: 0.15.0
 
 jobs:
   ci:
@@ -33,42 +33,42 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v4
-      - name: Install the pinned Pico
+      - name: Install the pinned Pikoc
         env:
           GH_TOKEN: ${{ github.token }}
         # Fails the job if the release is missing: nothing below is optional.
         run: |
-          v=$PICO_VERSION
+          v=$PIKOC_VERSION
           case "${{ matrix.target }}" in windows-*) archive=zip ;; *) archive=tar.gz ;; esac
-          gh release download "v$v" -R padcom/pico-lang -p "pico-$v-${{ matrix.target }}.$archive" -D "$RUNNER_TEMP"
-          mkdir -p "$RUNNER_TEMP/pico"
+          gh release download "v$v" -R aplaline/pikoc -p "pikoc-$v-${{ matrix.target }}.$archive" -D "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/pikoc"
           if [ "$archive" = zip ]; then
-            unzip -q "$RUNNER_TEMP/pico-$v-${{ matrix.target }}.zip" -d "$RUNNER_TEMP/pico"
-            cygpath -w "$(dirname "$(find "$RUNNER_TEMP/pico" -type f -name pico.exe | head -1)")" >> "$GITHUB_PATH"
+            unzip -q "$RUNNER_TEMP/pikoc-$v-${{ matrix.target }}.zip" -d "$RUNNER_TEMP/pikoc"
+            cygpath -w "$(dirname "$(find "$RUNNER_TEMP/pikoc" -type f -name pikoc.exe | head -1)")" >> "$GITHUB_PATH"
           else
-            tar -xzf "$RUNNER_TEMP/pico-$v-${{ matrix.target }}.tar.gz" -C "$RUNNER_TEMP/pico"
-            dirname "$(find "$RUNNER_TEMP/pico" -type f -name pico -perm -u+x | head -1)" >> "$GITHUB_PATH"
+            tar -xzf "$RUNNER_TEMP/pikoc-$v-${{ matrix.target }}.tar.gz" -C "$RUNNER_TEMP/pikoc"
+            dirname "$(find "$RUNNER_TEMP/pikoc" -type f -name pikoc -perm -u+x | head -1)" >> "$GITHUB_PATH"
           fi
       - name: Format
         run: |
-          pico --version
-          pico fmt --check .
+          pikoc --version
+          pikoc fmt --check .
       - name: Lint
-        run: pico lint .
+        run: pikoc lint .
       - name: Tests
         run: |
-          pico test . | tee "$RUNNER_TEMP/test.log"
+          pikoc test . | tee "$RUNNER_TEMP/test.log"
           bash .github/tests-ran.sh "$RUNNER_TEMP/test.log"
       - name: The examples build
         run: |
           ext=${{ startsWith(matrix.target, 'windows') && '.exe' || '' }}
-          pico build examples/string-util.pi -o "$RUNNER_TEMP/string-util$ext"
-          pico build examples/pizza.pi -o "$RUNNER_TEMP/pizza$ext"
+          pikoc build examples/string-util.pi -o "$RUNNER_TEMP/string-util$ext"
+          pikoc build examples/pizza.pi -o "$RUNNER_TEMP/pizza$ext"
           "$RUNNER_TEMP/string-util$ext" split -s / a/b/c
       - name: Async actions and exitOverride
         run: |
           ext=${{ startsWith(matrix.target, 'windows') && '.exe' || '' }}
-          pico build examples/deploy.pi -o "$RUNNER_TEMP/deploy$ext"
+          pikoc build examples/deploy.pi -o "$RUNNER_TEMP/deploy$ext"
           out=$("$RUNNER_TEMP/deploy$ext" rollback production r41 --dry-run)
           echo "$out"
           [ "$out" = "$(printf 'rolling production back to r41\n  would switch\n  would restart')" ]
@@ -78,8 +78,8 @@ jobs:
         run: |
           ext=${{ startsWith(matrix.target, 'windows') && '.exe' || '' }}
           mkdir -p "$RUNNER_TEMP/bin"
-          pico build examples/pm.pi -o "$RUNNER_TEMP/bin/pm$ext"
-          pico build examples/pm-install.pi -o "$RUNNER_TEMP/bin/pm-install$ext"
+          pikoc build examples/pm.pi -o "$RUNNER_TEMP/bin/pm$ext"
+          pikoc build examples/pm-install.pi -o "$RUNNER_TEMP/bin/pm-install$ext"
           out=$(cd / && "$RUNNER_TEMP/bin/pm$ext" install left-pad --force)
           echo "$out"
           [ "$out" = "installing left-pad (forced)" ]

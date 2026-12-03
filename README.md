@@ -1,26 +1,26 @@
-# pico-commander
+# pikoc-commander
 
-[commander.js](https://github.com/tj/commander.js) for [Pico](https://github.com/padcom/pico-lang): options, arguments,
-subcommands and generated help for command-line programs. It follows commander 14: the same API wherever Pico allows
+[commander.js](https://github.com/tj/commander.js) for [Pikoc](https://github.com/aplaline/pikoc): options, arguments,
+subcommands and generated help for command-line programs. It follows commander 14: the same API wherever Pikoc allows
 it, and the same parsing, error messages, exit codes and help layout (checked against commander.js 14.0.3 on the same
-programs). It is plain Pico, with no native code, so it runs on every platform Pico does.
+programs). It is plain Pikoc, with no native code, so it runs on every platform Pikoc does.
 
-It needs Pico 0.9.0 or later: `argv0` and `execPath()` for the program's name and executable subcommands (0.8.0), and the
+It needs Pikoc 0.15.0 or later (the first release by that name). It uses `argv0` and `execPath()` for the program's name and executable subcommands (0.8.0), and the
 standard library's `std/text`, `std/term`, `wrap` and `hasColors()`, which it uses for suggestions, help layout and colours
 (0.9.0).
 
 ## Use
 
-Add it to `project.json` (the package is `padcom/pico-commander`; before 0.5.0 it was `padcom/commander`):
+Add it to `project.json` (the package is `padcom/pikoc-commander`; before 0.6.0 it was `padcom/pico-commander`, before 0.5.0 `padcom/commander`):
 
 ```json
 "dependencies": {
-  "padcom/pico-commander": { "git": "https://github.com/padcom/pico-commander", "tag": "v0.5.0" }
+  "padcom/pikoc-commander": { "git": "https://github.com/aplaline/pikoc-commander", "tag": "v0.6.0" }
 }
 ```
 
 ```ts
-import { Command } from "padcom/pico-commander"
+import { Command } from "padcom/pikoc-commander"
 
 const program = new Command()
 
@@ -87,7 +87,7 @@ Short flags combine (`-abc`, `-n5`), long options take `--name=value`, `--` ends
 
 ## Values
 
-Commander keeps whatever JavaScript value a parser returns; Pico is statically typed, so a value is a `Value`:
+Commander keeps whatever JavaScript value a parser returns; Pikoc is statically typed, so a value is a `Value`:
 `Bool`, `Str`, `Int`, `Num` or `List` (of strings). `opts()` and the arguments an action gets are `Values`, which read
 them back by name, or by position (an action's arguments: `args.string(0)`):
 
@@ -167,7 +167,7 @@ it. (`actionAsync`/`hookAsync` are the same, for 0.1 programs.) See examples/dep
 styles and `exitOverride()`.
 
 **What `parse` reads**: with no arguments, the program's (`args` in `std/process`), and the program is named after its
-executable (`nameFromFilename(argv0)`; under `pico run --interp`, its entry file) unless it has a name. An array is the
+executable (`nameFromFilename(argv0)`; under `pikoc run --interp`, its entry file) unless it has a name. An array is the
 arguments alone, unless `{ from: "node" }` (a runtime and a script first: `["node", "app.js", …]`, the script names the
 program) or `{ from: "electron" }` (an app first) says otherwise. `rawArgs` keeps what `parse` got, and a command can be
 parsed again: each parse starts from the option values it had before the first (`saveStateBeforeParse`,
@@ -218,12 +218,12 @@ layout of your own. As in commander 14, `prepareContext({ error, helpWidth, outp
 
 ## Differences from commander.js
 
-Most come from Pico being statically typed, with no `any` or `undefined`:
+Most come from Pikoc being statically typed, with no `any` or `undefined`:
 
 - **Values are typed**: see [Values](#values). Options are read with `opts().string("x")` and friends, not as
   properties (there is no `storeOptionsAsProperties`).
 - **The action gets `(args, opts, cmd)`**: the arguments as one `Values`, not spread.
-- **`parse(array)` reads the arguments alone** by default (commander's default is `from: "node"`): a Pico program's
+- **`parse(array)` reads the arguments alone** by default (commander's default is `from: "node"`): a Pikoc program's
   arguments don't start with a runtime.
 - **Mistakes in the program panic**: duplicate flags, a variadic argument that isn't last, an unknown hook event.
   Commander throws a plain `Error` for these.
@@ -234,11 +234,11 @@ Most come from Pico being statically typed, with no `any` or `undefined`:
 ## Develop
 
 ```
-pico fmt --check . && pico lint . && pico test .
-pico run examples/string-util.pi -- --help
-pico run examples/pizza.pi -- -p hawaiian -c blue -vv
-pico run examples/deploy.pi -- up staging --host example.com -v
-pico build examples/pm.pi -o bin/pm && pico build examples/pm-install.pi -o bin/pm-install && bin/pm install a
+pikoc fmt --check . && pikoc lint . && pikoc test .
+pikoc run examples/string-util.pi -- --help
+pikoc run examples/pizza.pi -- -p hawaiian -c blue -vv
+pikoc run examples/deploy.pi -- up staging --host example.com -v
+pikoc build examples/pm.pi -o bin/pm && pikoc build examples/pm-install.pi -o bin/pm-install && bin/pm install a
 ```
 
 ## License

@@ -1,7 +1,16 @@
 // Options: flags, values, defaults, negation, variadic, parsers, env, preset, implies, conflicts.
 import { describe, it, expect } from "std/test"
 import { env } from "std/process"
-import { Command, CommanderError, InvalidArgumentError, Option, Value, collect, increase, parseInteger } from "./index"
+import {
+  Command,
+  CommanderError,
+  InvalidArgumentError,
+  Option,
+  Value,
+  collect,
+  increase,
+  parseInteger
+} from "./index"
 
 /// A program that throws instead of exiting and keeps what it writes.
 class Probe {
@@ -150,7 +159,9 @@ describe("parsers and choices", () => {
     p.program.parse(["-p", "8080"])
     expect(p.program.opts().int("port") ?? 0).toBe(8080)
     expect(p.fails(["-p", "80x"])).toBe("commander.invalidArgument")
-    expect(p.err).toBe("error: option '-p, --port <n>' argument '80x' is invalid. Not an integer.\n")
+    expect(p.err).toBe(
+      "error: option '-p, --port <n>' argument '80x' is invalid. Not an integer.\n"
+    )
   })
 
   it("increase counts -vvv", () => {
@@ -186,11 +197,15 @@ describe("parsers and choices", () => {
 
   it("choices", () => {
     const p = new Probe()
-    p.program.addOption(new Option("-s, --size <size>", "drink size").choices(["small", "medium", "large"]))
+    p.program.addOption(
+      new Option("-s, --size <size>", "drink size").choices(["small", "medium", "large"])
+    )
     p.program.parse(["-s", "small"])
     expect(p.program.opts().string("size") ?? "").toBe("small")
     expect(p.fails(["-s", "huge"])).toBe("commander.invalidArgument")
-    expect(p.err).toBe("error: option '-s, --size <size>' argument 'huge' is invalid. Allowed choices are small, medium, large.\n")
+    expect(p.err).toBe(
+      "error: option '-s, --size <size>' argument 'huge' is invalid. Allowed choices are small, medium, large.\n"
+    )
   })
 })
 
